@@ -9,6 +9,9 @@ import com.fs.starfarer.api.campaign.listeners.ColonyPlayerHostileActListener
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD
 import org.magiclib.achievements.MagicTargetListAchievement
 
+/**
+ * Saturation bombed all vanilla faction homeworlds.
+ */
 class SatBombEverybodyAchievement : MagicTargetListAchievement(), ColonyPlayerHostileActListener {
     override fun onSaveGameLoaded(isComplete: Boolean) {
         super.onSaveGameLoaded(isComplete)
@@ -16,11 +19,14 @@ class SatBombEverybodyAchievement : MagicTargetListAchievement(), ColonyPlayerHo
 
         setTargets(
             listOf(
-                "chicomoztoc",
-                "gilead",
-                "hesperus", // TODO ?
-                "jangala",
-                "volturn",
+                "chicomoztoc", // Hegemony
+                "culann", // Tri-Tachyon
+                "gilead", // Luddic Church
+                "hesperus", // Luddic Church
+                "jangala", // Hegemony
+                "kazeron", // Persean League
+                "sindria", // Sindrian Diktat
+                "volturn", // Sindrian Diktat
             )
                 .associateWith { Global.getSector().economy.getMarket(it)?.name ?: it }
         )
@@ -28,42 +34,20 @@ class SatBombEverybodyAchievement : MagicTargetListAchievement(), ColonyPlayerHo
         Global.getSector().listenerManager.addListener(this, true)
     }
 
+    /** Also called by [MagicTargetListAchievement] when the last target is done. */
     override fun onDestroyed() {
         super.onDestroyed()
-        Global.getSector().listenerManager.removeListener(this)
+        Global.getSector()?.listenerManager?.removeListener(this)
     }
 
-    override fun reportSaturationBombardmentFinished(
-        dialog: InteractionDialogAPI?,
-        market: MarketAPI?,
-        actionData: MarketCMD.TempData?
-    ) {
-        market ?: return
-        actionData ?: return
-
-        if (market.id !in targets.keys || market.id in targets.filterValues { it.isComplete })
-            return
-
-        setTargetComplete(market.id)
+    override fun reportSaturationBombardmentFinished(dialog: InteractionDialogAPI?, market: MarketAPI?, actionData: MarketCMD.TempData?) {
+        if (market != null && market.id in targets) setTargetComplete(market.id)
     }
 
     override fun reportRaidForValuablesFinishedBeforeCargoShown(
-        dialog: InteractionDialogAPI?,
-        market: MarketAPI?,
-        actionData: MarketCMD.TempData?,
-        cargo: CargoAPI?
-    ) = Unit
+        dialog: InteractionDialogAPI?, market: MarketAPI?, actionData: MarketCMD.TempData?, cargo: CargoAPI?
+    ) {}
 
-    override fun reportRaidToDisruptFinished(
-        dialog: InteractionDialogAPI?,
-        market: MarketAPI?,
-        actionData: MarketCMD.TempData?,
-        industry: Industry?
-    ) = Unit
-
-    override fun reportTacticalBombardmentFinished(
-        dialog: InteractionDialogAPI?,
-        market: MarketAPI?,
-        actionData: MarketCMD.TempData?
-    ) = Unit
+    override fun reportRaidToDisruptFinished(dialog: InteractionDialogAPI?, market: MarketAPI?, actionData: MarketCMD.TempData?, industry: Industry?) {}
+    override fun reportTacticalBombardmentFinished(dialog: InteractionDialogAPI?, market: MarketAPI?, actionData: MarketCMD.TempData?) {}
 }
